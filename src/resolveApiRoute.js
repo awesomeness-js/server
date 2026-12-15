@@ -12,6 +12,7 @@ export default async function resolveApiRoute({
 	const {
 		siteDir__URL,
 		commonApiDir__URL,
+		apiSiteFallback,
 	} = getConfig();
 
 	if(!(siteDir__URL instanceof URL) || !(commonApiDir__URL instanceof URL)){
@@ -20,10 +21,13 @@ export default async function resolveApiRoute({
 
 	}
 
-	const siteDir = path.join(fileURLToPath(siteDir__URL), site, 'api', 'routes', route);
+	const siteRoot = fileURLToPath(siteDir__URL);
+	const siteDir = path.join(siteRoot, site, 'api', 'routes', route);
 	const genericDir = path.join(fileURLToPath(commonApiDir__URL), 'routes', route);
+	const fallbackSite = apiSiteFallback && Object.hasOwn(apiSiteFallback, site) ? apiSiteFallback[site] : null;
 
 	const found = {
+		site,
 		index: null,
 		indexPath: null,
 		info: null,
@@ -35,6 +39,7 @@ export default async function resolveApiRoute({
 	const candidates = [
 		{
 			dir: siteDir,
+			site,
 			specific: true,
 			message: 'Site specific route import error',
 			routeKey: 'siteSpecificRoute',
@@ -42,12 +47,28 @@ export default async function resolveApiRoute({
 		},
 		{
 			dir: genericDir,
+			site,
 			specific: false,
 			message: 'Generic route import error',
 			routeKey: 'genericRoute',
 			infoKey: 'genericInfo',
 		},
 	];
+
+	if(fallbackSite && fallbackSite !== site){
+
+		// another site's route, served only when its _info.publishDocs lists that site
+		candidates.splice(1, 0, {
+			dir: path.join(siteRoot, fallbackSite, 'api', 'routes', route),
+			site: fallbackSite,
+			specific: true,
+			publishedTo: fallbackSite,
+			message: 'Fallback site route import error',
+			routeKey: 'fallbackSiteRoute',
+			infoKey: 'fallbackSiteInfo',
+		});
+
+	}
 
 	for(const candidate of candidates){
 
@@ -64,9 +85,18 @@ export default async function resolveApiRoute({
 
 		try {
 
+			const info = (await import(pathToFileURL(infoPath).href)).default;
+
+			if(candidate.publishedTo && !(Array.isArray(info?.publishDocs) && info.publishDocs.includes(candidate.publishedTo))){
+
+				continue;
+
+			}
+
 			found.indexPath = indexPath;
 			found.index = infoOnly ? null : await import(pathToFileURL(indexPath).href);
-			found.info = (await import(pathToFileURL(infoPath).href)).default;
+			found.info = info;
+			found.site = candidate.site;
 			found.specific = candidate.specific;
 
 		} catch(error){

@@ -4,6 +4,7 @@ export function init(userConfig = {}) {
 
 	const defaults = {
 		applicationMap: {},
+		apiSiteFallback: {},
 		beforeRouteMiddleware: [],
 		checkSession: null,
 		hostMap: null,

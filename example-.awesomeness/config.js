@@ -15,6 +15,7 @@ export default {
 	debug: true,
 	byPassAccessRequirementsInDev: true,
 	applicationMap,
+	apiSiteFallback: {}, // { 'api.example.com': 'example.com' } serves example.com routes whose _info.publishDocs includes 'example.com'
 	beforeRouteMiddleware,
 	checkSession,
 	hostMap,

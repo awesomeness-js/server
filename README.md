@@ -25,6 +25,7 @@ The `./awesomeness/` folder and you can customize the location by modifying the 
 ## API Routing ( needs awesomenessType in post body `api`)
 - try /api/routes/${awesomenessRequest.pageRoute}
   - try site specific first
+  - then, if `apiSiteFallback[site]` is set (e.g. `{ 'api.example.com': 'example.com' }`), that site's route, only when its `_info.publishDocs` includes that site (the request then runs as that site)
   - then try common routes (needs to be edited uses URL and not passed config)
 - validateRequest
 - route index.js
