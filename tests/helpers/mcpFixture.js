@@ -125,6 +125,18 @@ export default async function mcpFixture() {
 		properties: {},
 		returns: {}
 	});
+	await route(site, "published/thing", {
+		description: "published to site-a",
+		permissions: [ "*" ],
+		properties: {},
+		publishDocs: [ "site-a" ]
+	});
+	await route(site, "published/other", {
+		description: "published elsewhere",
+		permissions: [ "*" ],
+		properties: {},
+		publishDocs: [ "other-site" ]
+	});
 	await route(site, "siteonly/local", {
 		description: "site-local untagged",
 		permissions: [ "*" ],

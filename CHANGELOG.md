@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.4
+
+### Added
+
+- **`apiSiteFallback` config.** `{ [requestSite]: fallbackSite }`, for example `{ 'api.example.com': 'example.com' }`. When the request site has no route of its own, `resolveApiRoute` (and so API routing) serves `fallbackSite`'s `api/routes` route, but only when that route's `_info.publishDocs` is an array that includes `fallbackSite`. Order: the request site's own route, then the fallback site's published route, then the shared route. Anything else is a 404 as before. Pages and `../` paths are untouched. The request runs as the fallback site (`awesomenessRequest.site`), and `resolveApiRoute` now also returns `site`. This replaces app-level `beforeRouteMiddleware` that rewrote `request.site`.
+
 ## 1.2.3
 
 ### Fixed

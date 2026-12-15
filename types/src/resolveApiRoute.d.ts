@@ -3,6 +3,7 @@ export default function resolveApiRoute({ site, route, infoOnly, }: {
     route: any;
     infoOnly?: boolean;
 }): Promise<{
+    site: any;
     index: any;
     indexPath: any;
     info: any;

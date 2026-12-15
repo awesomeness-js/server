@@ -33,13 +33,13 @@ describe("routeRequest api routes via resolveApiRoute", () => {
 
 	});
 
-	const ctxFor = (pageRoute, data = {}) => {
+	const ctxFor = (pageRoute, data = {}, site = "site-a") => {
 
 		return {
 			awesomenessRequest: {
 				awesomenessType: "api",
 				pageRoute,
-				site: "site-a",
+				site,
 				data,
 				log: () => {}
 			}
@@ -69,6 +69,39 @@ describe("routeRequest api routes via resolveApiRoute", () => {
 
 		expect(ctx.body.success).toBe(true);
 		expect(ctx.awesomenessRequest.specific).toBe(true);
+
+	});
+
+	it("serves a published fallback route and runs the request as that site", async () => {
+
+		mocks.getConfig.mockReturnValue({
+			...fixture.config,
+			apiSiteFallback: { "api.site-a": "site-a" }
+		});
+
+		const ctx = ctxFor("published/thing", {}, "api.site-a");
+
+		await routeRequest(ctx, async () => {});
+
+		expect(ctx.body.success).toBe(true);
+		expect(ctx.body.route).toBe("published/thing");
+		expect(ctx.awesomenessRequest.site).toBe("site-a");
+
+	});
+
+	it("answers 404 for a fallback route that is not published to the fallback site", async () => {
+
+		mocks.getConfig.mockReturnValue({
+			...fixture.config,
+			apiSiteFallback: { "api.site-a": "site-a" }
+		});
+
+		const ctx = ctxFor("published/other", {}, "api.site-a");
+
+		await routeRequest(ctx, async () => {});
+
+		expect(ctx.status).toBe(404);
+		expect(ctx.awesomenessRequest.site).toBe("api.site-a");
 
 	});
 

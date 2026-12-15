@@ -159,6 +159,9 @@ export default async function routeRequest(ctx, next) {
 
 		}
 
+		// a fallback route (config.apiSiteFallback) runs as the site that owns it
+		awesomenessRequest.site = resolved.site;
+
 		const routeIndex = resolved.index;
 		const routeInfo = resolved.info;
 		const specific = resolved.specific;
